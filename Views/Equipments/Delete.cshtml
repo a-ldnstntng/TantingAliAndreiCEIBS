@@ -1,0 +1,5 @@
+@model Equipment
+@{
+    ViewData["Title"] = "Delete equipment";
+}
+<partial name="_DeletePrompt" model='@(new DeletePrompt(Model.Id, "Delete equipment", Model.ItemName, "Equipment with borrow records cannot be deleted."))' />

@@ -1,0 +1,5 @@
+@model Category
+@{
+    ViewData["Title"] = "Delete category";
+}
+<partial name="_DeletePrompt" model='@(new DeletePrompt(Model.Id, "Delete category", Model.Name, "A category linked to equipment cannot be deleted."))' />

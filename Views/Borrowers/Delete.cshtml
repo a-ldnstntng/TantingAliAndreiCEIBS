@@ -1,0 +1,5 @@
+@model Borrower
+@{
+    ViewData["Title"] = "Delete borrower";
+}
+<partial name="_DeletePrompt" model='@(new DeletePrompt(Model.Id, "Delete borrower", Model.FullName, "A borrower linked to borrow records cannot be deleted."))' />

@@ -1,50 +1,65 @@
-﻿<!DOCTYPE html>
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    var navigation = new[]
+    {
+        (Controller: "Home", Label: "Overview"),
+        (Controller: "Equipments", Label: "Equipment"),
+        (Controller: "Categories", Label: "Categories"),
+        (Controller: "Borrowers", Label: "Borrowers"),
+        (Controller: "BorrowRecords", Label: "Borrow records")
+    };
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - InventoryMvcApp</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] | InventoryMvcApp</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/InventoryMvcApp.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">InventoryMvcApp</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <a class="visually-hidden-focusable skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header border-bottom">
+        <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
+            <div class="container app-container">
+                <a class="navbar-brand d-inline-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                    Campus Equipment
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation"
+                        aria-controls="main-navigation" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                <div class="navbar-collapse collapse" id="main-navigation">
+                    <ul class="navbar-nav ms-lg-auto gap-lg-1">
+                        @foreach (var entry in navigation)
+                        {
+                            var selected = entry.Controller == current;
+                            <li class="nav-item">
+                                <a class="nav-link @(selected ? "active" : "")" aria-current="@(selected ? "page" : null)"
+                                   asp-controller="@entry.Controller" asp-action="Index">@entry.Label</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - InventoryMvcApp - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main id="main-content" class="container app-container flex-grow-1 py-4 py-lg-5" tabindex="-1">
+        @if (TempData["Message"] is string message)
+        {
+            <div class="alert alert-success" role="status">@message</div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="site-footer border-top">
+        <div class="container app-container py-3">
+            <span>Campus Equipment Inventory &amp; Borrowing System</span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

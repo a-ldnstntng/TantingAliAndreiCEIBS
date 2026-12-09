@@ -1,0 +1,34 @@
+@model Equipment
+@{
+    ViewData["Title"] = Model.ItemName;
+}
+<header class="page-heading d-flex flex-wrap gap-3 align-items-end justify-content-between">
+    <div class="break-content">
+        <a asp-action="Index" class="small fw-semibold">Back to equipment</a>
+        <h1 class="mt-2">@Model.ItemName</h1>
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-secondary">@Model.AssetTag</span>
+            <partial name="_EquipmentStatus" model="Model" />
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.IsOperational && Model.AvailableStock > 0)
+        {
+            <a class="btn btn-primary" asp-controller="BorrowRecords" asp-action="Create" asp-route-equipmentId="@Model.Id">Record a loan</a>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
+    </div>
+</header>
+<div class="card card-body p-4">
+    <dl class="detail-grid row g-4 mb-0">
+        <div class="col-6 col-md-4"><dt>Asset tag</dt><dd>@Model.AssetTag</dd></div>
+        <div class="col-6 col-md-4"><dt>Brand</dt><dd>@Model.Brand</dd></div>
+        <div class="col-6 col-md-4"><dt>Category</dt><dd><a asp-controller="Categories" asp-action="Details" asp-route-id="@Model.CategoryId">@Model.Category?.Name</a></dd></div>
+        <div class="col-6 col-md-4"><dt>Available stock</dt><dd>@Model.AvailableStock</dd></div>
+        <div class="col-6 col-md-4"><dt>Total quantity</dt><dd>@Model.TotalQuantity</dd></div>
+        <div class="col-6 col-md-4"><dt>Unit cost (PHP)</dt><dd>₱@Model.UnitCost.ToString("N2")</dd></div>
+        <div class="col-6 col-md-4"><dt>Date acquired</dt><dd>@Model.DateAcquired.ToString("dd MMM yyyy")</dd></div>
+        <div class="col-6 col-md-4"><dt>Condition</dt><dd>@(Model.IsOperational ? "Operational" : "Under repair")</dd></div>
+    </dl>
+</div>
