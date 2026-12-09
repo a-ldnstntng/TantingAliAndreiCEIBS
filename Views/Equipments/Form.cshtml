@@ -1,0 +1,80 @@
+@model Equipment
+@{
+    var editing = Model.Id != 0;
+    var title = editing ? "Edit equipment" : "Add equipment";
+    ViewData["Title"] = title;
+    string? Invalid(string name) => ViewData.ModelState[name]?.Errors.Count > 0 ? "true" : null;
+    var hasCategories = ((SelectList)ViewBag.Categories).Any();
+}
+<header class="page-heading">
+    <a asp-action="Index" class="small fw-semibold">Back to equipment</a>
+    <h1 class="mt-2">@title</h1>
+</header>
+
+@if (!hasCategories)
+{
+    <div class="alert alert-warning form-panel" role="status">
+        <a class="alert-link" asp-controller="Categories" asp-action="Create">Create a category</a> before adding equipment.
+    </div>
+}
+
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@(editing ? Model.Id : (int?)null)"
+      method="post" class="card card-body p-3 p-md-4 form-panel">
+    <div asp-validation-summary="All" class="alert alert-danger mb-3" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="ItemName" class="form-label"></label>
+            <input asp-for="ItemName" class="form-control" required aria-describedby="ItemName-error" aria-invalid="@Invalid(nameof(Model.ItemName))" />
+            <span asp-validation-for="ItemName" id="ItemName-error" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AssetTag" class="form-label"></label>
+            <input asp-for="AssetTag" class="form-control" required aria-describedby="AssetTag-error" aria-invalid="@Invalid(nameof(Model.AssetTag))" />
+            <span asp-validation-for="AssetTag" id="AssetTag-error" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Brand" class="form-label"></label>
+            <input asp-for="Brand" class="form-control" required aria-describedby="Brand-error" aria-invalid="@Invalid(nameof(Model.Brand))" />
+            <span asp-validation-for="Brand" id="Brand-error" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="CategoryId" class="form-label"></label>
+            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select" required aria-describedby="CategoryId-error" aria-invalid="@Invalid(nameof(Model.CategoryId))">
+                <option value="">Select a category</option>
+            </select>
+            <span asp-validation-for="CategoryId" id="CategoryId-error" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="UnitCost" class="form-label"></label>
+            <input asp-for="UnitCost" class="form-control" required type="number" min="0" max="500000" step="0.01" aria-describedby="UnitCost-error" aria-invalid="@Invalid(nameof(Model.UnitCost))" />
+            <span asp-validation-for="UnitCost" id="UnitCost-error" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="TotalQuantity" class="form-label"></label>
+            <input asp-for="TotalQuantity" class="form-control" required min="1" max="500" aria-describedby="TotalQuantity-error" aria-invalid="@Invalid(nameof(Model.TotalQuantity))" />
+            <span asp-validation-for="TotalQuantity" id="TotalQuantity-error" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DateAcquired" class="form-label"></label>
+            <input asp-for="DateAcquired" class="form-control" required aria-describedby="DateAcquired-error" aria-invalid="@Invalid(nameof(Model.DateAcquired))" />
+            <span asp-validation-for="DateAcquired" id="DateAcquired-error" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <span class="d-block form-label">Condition</span>
+            <div class="form-check mt-2">
+                <input asp-for="IsOperational" class="form-check-input" aria-describedby="condition-help" />
+                <label asp-for="IsOperational" class="form-check-label"></label>
+            </div>
+            <small id="condition-help" class="text-secondary">Clear this setting when the item is under repair.</small>
+        </div>
+    </div>
+    <p class="small text-secondary mt-3 mb-0">Available stock follows the total quantity and units currently on loan.</p>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary" disabled="@(!hasCategories)">Save equipment</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

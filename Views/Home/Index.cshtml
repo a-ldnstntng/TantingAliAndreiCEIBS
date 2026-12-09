@@ -1,8 +1,104 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Overview";
+    var metrics = new[]
+    {
+        (Label: "Equipment items", Value: Model.EquipmentCount, Controller: "Equipments"),
+        (Label: "Available units", Value: Model.AvailableUnits, Controller: "Equipments"),
+        (Label: "Open loans", Value: Model.OpenLoans, Controller: "BorrowRecords"),
+        (Label: "Borrowers", Value: Model.BorrowerCount, Controller: "Borrowers")
+    };
 }
+<section class="hero mb-4">
+    <div class="hero-accent p-4 p-md-5">
+        <h1>Campus equipment inventory</h1>
+        <p class="intro mt-3 mb-4">Track lab equipment, manage loans, and record returns in one place.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-light" asp-controller="Equipments" asp-action="Index">Browse equipment</a>
+            <a class="btn btn-outline-light" asp-controller="BorrowRecords" asp-action="Create">Record a loan</a>
+        </div>
+    </div>
+</section>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section aria-label="Inventory summary" class="row g-3 mb-4">
+    @foreach (var metric in metrics)
+    {
+        <div class="col-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body px-3 px-md-4 py-3">
+                    @if (metric.Label == "Open loans")
+                    {
+                        <a asp-controller="@metric.Controller" asp-action="Index" asp-route-status="open" class="small text-secondary">@metric.Label</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="@metric.Controller" asp-action="Index" class="small text-secondary">@metric.Label</a>
+                    }
+                    <p class="metric-value mt-1 mb-0">@metric.Value</p>
+                </div>
+            </div>
+        </div>
+    }
+</section>
+
+<div class="row g-3">
+    <section class="@(Model.EquipmentCount == 0 || Model.BorrowerCount == 0 ? "col-lg-8" : "col-12")">
+        <div class="card h-100">
+            <div class="card-body p-0">
+                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between p-4">
+                    <h2 class="h5 mb-0">Recent loans</h2>
+                    <a asp-controller="BorrowRecords" asp-action="Index" class="small fw-semibold">All borrow records</a>
+                </div>
+                @if (Model.RecentLoans.Count == 0)
+                {
+                    <div class="border-top px-4 py-4">
+                        <p class="mb-1 fw-semibold">No loans yet</p>
+                        <p class="text-secondary mb-0">New loans and returns will appear here.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive" tabindex="0" role="region" aria-label="Recent loans">
+                        <table class="table align-middle">
+                            <thead><tr><th scope="col">Equipment</th><th scope="col">Borrower</th><th scope="col">Quantity</th><th scope="col">Status</th></tr></thead>
+                            <tbody>
+                            @foreach (var loan in Model.RecentLoans)
+                            {
+                                <tr>
+                                    <td><a asp-controller="BorrowRecords" asp-action="Details" asp-route-id="@loan.Id">@loan.Equipment?.ItemName</a></td>
+                                    <td>@loan.Borrower?.FullName</td><td>@loan.Quantity</td>
+                                    <td><partial name="_LoanStatus" model="loan.IsReturned" /></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+    @if (Model.EquipmentCount == 0 || Model.BorrowerCount == 0)
+    {
+        <section class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5">Set up your inventory</h2>
+                    <ol class="mb-0 ps-3 d-grid gap-2">
+                        @if (Model.CategoryCount == 0)
+                        {
+                            <li><a asp-controller="Categories" asp-action="Create">Create a category</a></li>
+                        }
+                        @if (Model.EquipmentCount == 0)
+                        {
+                            <li><a asp-controller="Equipments" asp-action="Create">Add equipment</a></li>
+                        }
+                        @if (Model.BorrowerCount == 0)
+                        {
+                            <li><a asp-controller="Borrowers" asp-action="Create">Register a borrower</a></li>
+                        }
+                    </ol>
+                </div>
+            </div>
+        </section>
+    }
 </div>

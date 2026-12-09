@@ -1,0 +1,62 @@
+@model IReadOnlyList<Equipment>
+@{
+    ViewData["Title"] = "Equipment";
+}
+<header class="page-heading d-flex flex-wrap gap-3 align-items-end justify-content-between">
+    <div>
+        <h1>Equipment</h1>
+        <p class="text-secondary mb-0">Browse inventory, check stock, and manage equipment details.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Add equipment</a>
+</header>
+
+<form method="get" asp-action="Index" class="card card-body p-3 p-md-4 mb-3" role="search" aria-label="Search equipment">
+    <div class="row g-2 align-items-end">
+        <div class="col-md">
+            <label for="search" class="form-label">Item name or asset tag</label>
+            <input name="search" id="search" type="search" value="@ViewData["Search"]" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label for="categoryId" class="form-label">Category</label>
+            @Html.DropDownList("categoryId", (SelectList)ViewBag.Categories, "All categories", new { @class = "form-select" })
+        </div>
+        <div class="col-md-auto d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
+
+<section class="card overflow-hidden" aria-label="Equipment results">
+    <div class="px-3 px-md-4 py-3 small fw-semibold border-bottom">@Model.Count @(Model.Count == 1 ? "item" : "items")</div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <h2 class="h5">No equipment found</h2>
+            <p class="text-secondary mb-0">Add an item or clear the search filters.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Equipment table">
+            <table class="table table-hover align-middle">
+                <thead><tr><th scope="col">Item</th><th scope="col">Category</th><th scope="col">Available / total</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.Id">@item.ItemName</a>
+                            <div class="small text-secondary">@item.AssetTag · @item.Brand</div>
+                        </td>
+                        <td>@item.Category?.Name</td>
+                        <td class="text-nowrap">@item.AvailableStock / @item.TotalQuantity</td>
+                        <td><partial name="_EquipmentStatus" model="item" /></td>
+                        <td><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id" aria-label="Edit @item.ItemName">Edit</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

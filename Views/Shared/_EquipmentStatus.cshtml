@@ -1,0 +1,13 @@
+@model Equipment
+@if (!Model.IsOperational)
+{
+    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">Under repair</span>
+}
+else if (Model.AvailableStock == 0)
+{
+    <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">Out of stock</span>
+}
+else
+{
+    <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Available</span>
+}

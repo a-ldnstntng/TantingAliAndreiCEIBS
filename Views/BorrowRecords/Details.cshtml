@@ -1,0 +1,30 @@
+@model BorrowRecord
+@{
+    ViewData["Title"] = "Borrow record";
+}
+<header class="page-heading d-flex flex-wrap gap-3 align-items-end justify-content-between">
+    <div class="break-content">
+        <a asp-action="Index" class="small fw-semibold">Back to borrow records</a>
+        <h1 class="mt-2">@Model.Equipment?.ItemName</h1>
+        <partial name="_LoanStatus" model="Model.IsReturned" />
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (!Model.IsReturned)
+        {
+            <form asp-action="Return" asp-route-id="@Model.Id" method="post">
+                <button class="btn btn-primary" type="submit">Return item</button>
+            </form>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
+    </div>
+</header>
+
+<div class="card card-body p-4">
+    <dl class="detail-grid row g-4 mb-0">
+        <div class="col-6 col-md-3"><dt>Equipment</dt><dd><a asp-controller="Equipments" asp-action="Details" asp-route-id="@Model.EquipmentId">@Model.Equipment?.ItemName</a></dd></div>
+        <div class="col-6 col-md-3"><dt>Borrower</dt><dd><a asp-controller="Borrowers" asp-action="Details" asp-route-id="@Model.BorrowerId">@Model.Borrower?.FullName</a></dd></div>
+        <div class="col-6 col-md-3"><dt>Quantity</dt><dd>@Model.Quantity</dd></div>
+        <div class="col-6 col-md-3"><dt>Borrow date</dt><dd>@Model.BorrowDate.ToString("dd MMM yyyy")</dd></div>
+    </dl>
+</div>

@@ -1,0 +1,68 @@
+@model IReadOnlyList<BorrowRecord>
+@{
+    ViewData["Title"] = "Borrow records";
+    var status = ViewData["Status"] as string;
+}
+<header class="page-heading d-flex flex-wrap gap-3 align-items-end justify-content-between">
+    <div>
+        <h1>Borrow records</h1>
+        <p class="text-secondary mb-0">Check what is on loan and record equipment returns.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Record a loan</a>
+</header>
+
+<form method="get" asp-action="Index" class="card card-body p-3 p-md-4 mb-3" role="search" aria-label="Search borrow records">
+    <div class="row g-2 align-items-end">
+        <div class="col-md">
+            <label for="search" class="form-label">Borrower, equipment, or asset tag</label>
+            <input name="search" id="search" type="search" value="@ViewData["Search"]" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label for="status" class="form-label">Loan status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">Any status</option>
+                <option value="open" selected="@(status == "open")">On loan</option>
+                <option value="returned" selected="@(status == "returned")">Returned</option>
+            </select>
+        </div>
+        <div class="col-md-auto d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
+
+<section class="card overflow-hidden" aria-label="Borrow record results">
+    <div class="px-3 px-md-4 py-3 small fw-semibold border-bottom">@Model.Count @(Model.Count == 1 ? "record" : "records")</div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <h2 class="h5">No borrow records found</h2>
+            <p class="text-secondary mb-0">Record a loan or adjust your search.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Borrow records table">
+            <table class="table table-hover align-middle">
+                <thead><tr><th scope="col">Equipment</th><th scope="col">Borrower</th><th scope="col">Quantity</th><th scope="col">Borrowed</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var loan in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@loan.Id">@loan.Equipment?.ItemName</a>
+                            <div class="small text-secondary">@loan.Equipment?.AssetTag</div>
+                        </td>
+                        <td>@loan.Borrower?.FullName</td>
+                        <td>@loan.Quantity</td>
+                        <td class="text-nowrap">@loan.BorrowDate.ToString("dd MMM yyyy")</td>
+                        <td><partial name="_LoanStatus" model="loan.IsReturned" /></td>
+                        <td><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@loan.Id" aria-label="View loan for @loan.Equipment?.ItemName">View</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

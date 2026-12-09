@@ -1,0 +1,7 @@
+@model BorrowRecord
+@{
+    ViewData["Title"] = "Delete borrow record";
+    var description = Model.IsReturned ? "Stock was restored when the item was returned."
+        : "Deleting this active loan restores its quantity to stock.";
+}
+<partial name="_DeletePrompt" model='@(new DeletePrompt(Model.Id, "Delete borrow record", Model.Equipment!.ItemName, description))' />
