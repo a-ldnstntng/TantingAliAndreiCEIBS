@@ -1,8 +1,9 @@
 @{
     var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
     var navigation = new[]
     {
-        (Controller: "Home", Label: "Overview"),
+        (Controller: "Home", Label: "Dashboard"),
         (Controller: "Equipments", Label: "Equipment"),
         (Controller: "Categories", Label: "Categories"),
         (Controller: "Borrowers", Label: "Borrowers"),
@@ -14,50 +15,46 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] | InventoryMvcApp</title>
+    <title>@ViewData["Title"] | Campus Equipment</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="portal">
     <a class="visually-hidden-focusable skip-link" href="#main-content">Skip to content</a>
-    <header class="site-header border-bottom">
-        <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
-            <div class="container app-container">
-                <a class="navbar-brand d-inline-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+    <header class="portal-sidebar" data-bs-theme="dark">
+        <nav class="navbar navbar-expand-lg portal-nav" aria-label="Main navigation">
+            <div class="portal-brand">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
                     <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
                     Campus Equipment
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation"
                         aria-controls="main-navigation" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
                 </button>
-                <div class="navbar-collapse collapse" id="main-navigation">
-                    <ul class="navbar-nav ms-lg-auto gap-lg-1">
-                        @foreach (var entry in navigation)
-                        {
-                            var selected = entry.Controller == current;
-                            <li class="nav-item">
-                                <a class="nav-link @(selected ? "active" : "")" aria-current="@(selected ? "page" : null)"
-                                   asp-controller="@entry.Controller" asp-action="Index">@entry.Label</a>
-                            </li>
-                        }
-                    </ul>
-                </div>
+            </div>
+            <div class="navbar-collapse collapse" id="main-navigation">
+                <ul class="navbar-nav">
+                    @foreach (var entry in navigation)
+                    {
+                        var selected = entry.Controller == current;
+                        var currentValue = selected ? (action == "Index" ? "page" : "location") : null;
+                        <li class="nav-item">
+                            <a class="nav-link @(selected ? "active" : "")" aria-current="@currentValue"
+                               asp-controller="@entry.Controller" asp-action="Index">@entry.Label</a>
+                        </li>
+                    }
+                </ul>
             </div>
         </nav>
     </header>
-    <main id="main-content" class="container app-container flex-grow-1 py-4 py-lg-5" tabindex="-1">
+    <main id="main-content" class="portal-content" tabindex="-1">
         @if (TempData["Message"] is string message)
         {
             <div class="alert alert-success" role="status">@message</div>
         }
         @RenderBody()
     </main>
-    <footer class="site-footer border-top">
-        <div class="container app-container py-3">
-            <span>Campus Equipment Inventory &amp; Borrowing System</span>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)

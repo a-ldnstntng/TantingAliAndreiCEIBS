@@ -6,4 +6,5 @@ public record DashboardViewModel(
     int OpenLoans,
     int BorrowerCount,
     int CategoryCount,
-    IReadOnlyList<BorrowRecord> RecentLoans);
+    IReadOnlyList<BorrowRecord> RecentLoans,
+    IReadOnlyList<BorrowRecord> OldestOpenLoans);

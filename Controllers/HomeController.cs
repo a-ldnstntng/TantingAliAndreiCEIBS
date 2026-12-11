@@ -16,13 +16,17 @@ public class HomeController(InventoryDbContext db) : Controller
         var openLoans = await db.BorrowRecords.CountAsync(loan => !loan.IsReturned);
         var borrowerCount = await db.Borrowers.CountAsync();
         var categoryCount = await db.Categories.CountAsync();
-        var recentLoans = await db.BorrowRecords.AsNoTracking()
-            .Include(loan => loan.Equipment).Include(loan => loan.Borrower)
+        var loans = db.BorrowRecords.AsNoTracking()
+            .Include(loan => loan.Equipment).Include(loan => loan.Borrower);
+        var recentLoans = await loans
             .OrderByDescending(loan => loan.BorrowDate).ThenByDescending(loan => loan.Id)
             .Take(5).ToListAsync();
+        var oldestOpenLoans = await loans.Where(loan => !loan.IsReturned)
+            .OrderBy(loan => loan.BorrowDate).ThenBy(loan => loan.Id)
+            .Take(3).ToListAsync();
 
         return View(new DashboardViewModel(equipmentCount, availableUnits, openLoans,
-            borrowerCount, categoryCount, recentLoans));
+            borrowerCount, categoryCount, recentLoans, oldestOpenLoans));
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
